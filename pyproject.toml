@@ -1,0 +1,9 @@
+[project]
+name = "yt-music-pwa"
+version = "0.1.0"
+description = "Personal Ad-Free Music & Video PWA (v1)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

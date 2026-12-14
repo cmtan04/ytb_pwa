@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <title>YT Music TV</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <main class="tv-shell">
+    <section id="tv-pairing-box" class="tv-pairing-box">
+      <h1>YT Music TV Display</h1>
+      <p class="muted">Open the app on your iPhone, tap <strong>TV</strong>, and enter this code or scan the QR code.</p>
+      <div id="tv-code" class="tv-code">------</div>
+      <div id="tv-qr" class="tv-qr" aria-label="TV pairing QR code"></div>
+      <p id="tv-pairing-status" class="status-text">Generating pairing session...</p>
+      <button id="tv-refresh-btn" class="btn btn-secondary" type="button">Refresh Pairing Code</button>
+    </section>
+
+    <section id="tv-player-stage" class="tv-player-stage hidden">
+      <video id="tv-video" playsinline controls></video>
+      <div class="detail-header">
+        <div>
+          <h2 id="tv-track-title">Ready for playback</h2>
+          <p id="tv-track-channel" class="muted">Use your iPhone to search or play a playlist.</p>
+        </div>
+        <span id="tv-connection-badge" class="badge">Connected</span>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/static/js/tv.js"></script>
+</body>
+</html>

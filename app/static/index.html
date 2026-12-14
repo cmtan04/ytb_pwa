@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="YT Music">
+  <title>YT Music PWA</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icons/icon.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div id="pin-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <form id="pin-form" class="card pin-card">
+      <h1 id="pin-title">Personal Access PIN</h1>
+      <p class="muted">Enter your personal PIN to unlock music, playlists, and TV remote.</p>
+      <input id="pin-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN" required>
+      <p id="pin-error" class="error-text" role="alert"></p>
+      <button id="pin-submit" type="submit" class="btn btn-primary">Unlock</button>
+    </form>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>YT Music PWA</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="remote-badge" class="badge hidden">TV Remote</span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Lock</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="search" type="button">Search</button>
+      <button class="tab-btn" data-tab="playlists" type="button">Playlists</button>
+      <button class="tab-btn" data-tab="queue" type="button">Queue</button>
+      <button class="tab-btn" data-tab="tv" type="button">TV</button>
+    </nav>
+
+    <main class="main-content">
+      <section id="tab-search" class="tab-panel active">
+        <form id="search-form" class="search-bar">
+          <input id="search-input" type="search" placeholder="Search song, artist, or YouTube video..." autocomplete="off">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <p id="search-status" class="status-text"></p>
+        <ul id="search-results" class="track-list"></ul>
+      </section>
+
+      <section id="tab-playlists" class="tab-panel">
+        <div class="section-stack">
+          <form id="playlist-create-form" class="inline-form">
+            <input id="playlist-name-input" type="text" placeholder="New playlist name..." maxlength="100">
+            <button class="btn btn-primary" type="submit">Create</button>
+          </form>
+          <form id="playlist-import-form" class="inline-form">
+            <input id="playlist-import-url" type="url" placeholder="Paste public YouTube playlist URL...">
+            <button class="btn btn-secondary" type="submit">Import</button>
+          </form>
+          <p id="playlist-status" class="status-text"></p>
+          <div id="playlists-list" class="playlist-grid"></div>
+          <div id="playlist-detail" class="card hidden">
+            <div class="detail-header">
+              <div>
+                <h2 id="playlist-detail-title">Playlist</h2>
+                <p id="playlist-detail-meta" class="muted"></p>
+              </div>
+              <div class="btn-row">
+                <button id="playlist-play-btn" class="btn btn-primary btn-sm" type="button">Play All</button>
+                <button id="playlist-rename-btn" class="btn btn-ghost btn-sm" type="button">Rename</button>
+                <button id="playlist-delete-btn" class="btn btn-danger btn-sm" type="button">Delete</button>
+              </div>
+            </div>
+            <ul id="playlist-tracks" class="track-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-queue" class="tab-panel">
+        <div class="section-header">
+          <h2>Active Queue</h2>
+          <button id="queue-clear-btn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+        </div>
+        <ul id="queue-list" class="track-list"></ul>
+      </section>
+
+      <section id="tab-tv" class="tab-panel">
+        <div class="card">
+          <h2>Pair with /tv Screen</h2>
+          <p class="muted">Open <code>/tv</code> on your TV or projector browser, then enter the 6-character code or scan the QR code.</p>
+          <form id="tv-pair-form" class="inline-form">
+            <input id="tv-code-input" type="text" maxlength="6" placeholder="Code (e.g. K7M9P2)" autocapitalize="characters">
+            <button class="btn btn-primary" type="submit">Pair TV</button>
+          </form>
+          <p id="tv-status" class="status-text"></p>
+          <div id="tv-paired-controls" class="hidden">
+            <p class="success-text">Connected to TV room <strong id="tv-room-label"></strong>. Local iPhone audio is paused automatically.</p>
+            <button id="tv-unpair-btn" class="btn btn-danger" type="button">Disconnect TV</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="player-dock" aria-label="Now Playing">
+      <div id="video-stage" class="video-stage hidden">
+        <video id="video-player" playsinline webkit-playsinline x-webkit-airplay="allow" controlslist="nodownload"></video>
+      </div>
+      <audio id="audio-player" preload="metadata"></audio>
+
+      <div class="now-playing-row">
+        <img id="np-thumb" class="np-thumb" src="/static/icons/icon.svg" alt="">
+        <div class="np-meta">
+          <div id="np-title" class="np-title">Nothing playing</div>
+          <div id="np-channel" class="np-channel muted">Search or select a playlist</div>
+        </div>
+        <div class="np-mode-actions">
+          <button id="mode-toggle-btn" class="btn btn-secondary btn-sm" type="button">Audio</button>
+          <button id="airplay-btn" class="btn btn-ghost btn-sm hidden" type="button">AirPlay</button>
+        </div>
+      </div>
+
+      <div class="seek-row">
+        <span id="time-current" class="time-label">0:00</span>
+        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.5" aria-label="Seek position">
+        <span id="time-duration" class="time-label">0:00</span>
+      </div>
+
+      <div class="transport-row">
+        <button id="shuffle-btn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">Shuffle</button>
+        <button id="prev-btn" class="btn btn-ghost" type="button">Prev</button>
+        <button id="play-pause-btn" class="btn btn-primary play-btn" type="button">Play</button>
+        <button id="next-btn" class="btn btn-ghost" type="button">Next</button>
+        <button id="repeat-btn" class="btn btn-ghost btn-sm" type="button">Repeat: Off</button>
+      </div>
+      <p id="player-error" class="error-text"></p>
+    </section>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
