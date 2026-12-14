@@ -1,0 +1,23 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment secrets (keep template)
+.env
+.env.*
+!.env.example
+
+# Local SQLite runtime data
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# OS clutter
+.DS_Store
+Thumbs.db
